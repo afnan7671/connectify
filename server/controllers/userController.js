@@ -1,0 +1,82 @@
+import { usersDb } from "./authController.js";
+import { postsDb } from "./postController.js";
+
+export const getAllUsers = (req, res) => {
+  try {
+    const sanitizedUsers = usersDb.map(({ password, ...u }) => u);
+    return res.status(200).json({
+      success: true,
+      users: sanitizedUsers,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const getUserByUsername = (req, res) => {
+  try {
+    const { username } = req.params;
+    const clean = username.toLowerCase();
+
+    const user = usersDb.find(
+      (u) => u.username.toLowerCase() === clean || u.id.toLowerCase() === clean
+    );
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const { password, ...sanitized } = user;
+    const userPosts = postsDb.filter((p) => p.userId === user.id || p.username.toLowerCase() === clean);
+
+    return res.status(200).json({
+      success: true,
+      user: sanitized,
+      posts: userPosts,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const searchDatabase = (req, res) => {
+  try {
+    const query = (req.query.q || "").trim().toLowerCase();
+
+    if (!query) {
+      const sanitizedUsers = usersDb.map(({ password, ...u }) => u);
+      return res.status(200).json({
+        success: true,
+        users: sanitizedUsers.slice(0, 5),
+        posts: postsDb.slice(0, 5),
+      });
+    }
+
+    const matchedUsers = usersDb
+      .filter(
+        (u) =>
+          u.username.toLowerCase().includes(query) ||
+          u.fullname?.toLowerCase().includes(query) ||
+          u.email.toLowerCase().includes(query) ||
+          u.bio?.toLowerCase().includes(query)
+      )
+      .map(({ password, ...u }) => u);
+
+    const matchedPosts = postsDb.filter(
+      (p) =>
+        p.caption.toLowerCase().includes(query) ||
+        p.username.toLowerCase().includes(query) ||
+        p.location?.toLowerCase().includes(query) ||
+        p.hashtags.some((h) => h.toLowerCase().includes(query))
+    );
+
+    return res.status(200).json({
+      success: true,
+      query,
+      users: matchedUsers,
+      posts: matchedPosts,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};

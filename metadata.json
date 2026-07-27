@@ -1,0 +1,9 @@
+{
+  "name": "Connectify",
+  "description": "The ultimate digital luxury social media platform with real-time feeds, interactive stories, AI captioning, custom animations, reels, explore grid, instant chat, profile analytics, and runaway login experience.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
